@@ -1,17 +1,20 @@
 # Despliegue a InMotion (FTP/FTPS) desde GitHub Actions.
-# Tras subir, en cPanel el "Directorio raíz del documento" del dominio debe apuntar a la carpeta /public del proyecto
-# (no a la raíz del repo), salvo que solo subas el contenido de /public a public_html.
 #
-# Configura en el repo: Settings → Secrets and variables → Actions:
-#   INMOTION_FTP_HOST      → ej. ftp.tudominio.hn o el hostname que indique cPanel
-#   INMOTION_FTP_USER      → usuario FTP
-#   INMOTION_FTP_PASSWORD  → contraseña FTP
-# Opcional: en el repo, Settings → Variables, puedes definir INMOTION_FTP_REMOTE_PATH
-# (si no existe, se usa public_html abajo). Ajusta protocol/port en este archivo si tu cuenta usa FTPS implícito (990) u otro puerto.
+# Secrets (Settings → Secrets and variables → Actions):
+#   INMOTION_FTP_HOST, INMOTION_FTP_USER, INMOTION_FTP_PASSWORD
+#
+# Variables opcionales (mismo menú → tab "Variables"):
+#   INMOTION_FTP_REMOTE_PATH  → carpeta remota, debe terminar en / (por defecto ./public_html/)
+#   INMOTION_FTP_PORT           → ej. 21 o 990 (por defecto 21)
+#   INMOTION_FTP_PROTOCOL       → ftp | ftps | ftps-legacy (por defecto ftps)
+#
+# Documento raíz en cPanel debe apuntar a /public del proyecto (o adaptar rutas).
 
 name: Deploy InMotion (FTP)
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -35,12 +38,12 @@ jobs:
           server: ${{ secrets.INMOTION_FTP_HOST }}
           username: ${{ secrets.INMOTION_FTP_USER }}
           password: ${{ secrets.INMOTION_FTP_PASSWORD }}
-          port: 21
-          protocol: ftps
+          port: ${{ vars.INMOTION_FTP_PORT != '' && vars.INMOTION_FTP_PORT || 21 }}
+          protocol: ${{ vars.INMOTION_FTP_PROTOCOL != '' && vars.INMOTION_FTP_PROTOCOL || 'ftps' }}
           local-dir: ./
-          # Raíz del sitio en InMotion (cambia si el dominio apunta a una subcarpeta).
-          server-dir: ./public_html/
-          dry-run: ${{ inputs.dry_run }}
+          server-dir: ${{ vars.INMOTION_FTP_REMOTE_PATH != '' && vars.INMOTION_FTP_REMOTE_PATH || './public_html/' }}
+          # Solo en ejecución manual; en push a main es siempre false (&& evita leer inputs).
+          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           security: loose
           exclude: |
             **/.git*
