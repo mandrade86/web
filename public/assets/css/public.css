@@ -1,0 +1,97 @@
+.lares-body {
+  font-family: var(--lares-font-main);
+  color: #1a1a1a;
+  background: #fff;
+}
+
+.lares-header .nav-link {
+  font-weight: 500;
+  color: #24324a !important;
+}
+
+.lares-logo {
+  object-fit: contain;
+}
+
+.lares-btn {
+  background: var(--lares-btn) !important;
+  border: none !important;
+}
+
+.lares-btn-outline {
+  border: 1px solid rgba(15, 39, 68, 0.2);
+  color: var(--lares-primary);
+  background: #fff;
+}
+
+.lares-hero {
+  min-height: 72vh;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+.lares-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.55) 45%, rgba(255, 255, 255, 0.2) 100%);
+}
+
+.lares-hero .container {
+  position: relative;
+  z-index: 1;
+}
+
+.lares-section-title {
+  letter-spacing: 0.12em;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: #8a919c;
+}
+
+.lares-card-project {
+  border: none;
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(15, 39, 68, 0.08);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.lares-card-project:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 50px rgba(15, 39, 68, 0.12);
+}
+
+.lares-footer {
+  background: var(--lares-footer);
+}
+
+.lares-wa-float {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  z-index: 1050;
+}
+
+.lares-wa-float:hover {
+  color: #fff;
+  transform: scale(1.05);
+}
+
+.text-accent {
+  color: var(--lares-accent) !important;
+}
+
+.bg-soft {
+  background: var(--lares-secondary);
+}

@@ -1,0 +1,8 @@
+.env
+.env.*.local
+.DS_Store
+*.log
+.ftp-deploy-sync-state.json
+.cursor/
+vendor/
+node_modules/

@@ -1,0 +1,53 @@
+# Despliegue a InMotion (FTP/FTPS) desde GitHub Actions.
+# Tras subir, en cPanel el "Directorio raíz del documento" del dominio debe apuntar a la carpeta /public del proyecto
+# (no a la raíz del repo), salvo que solo subas el contenido de /public a public_html.
+#
+# Configura en el repo: Settings → Secrets and variables → Actions:
+#   INMOTION_FTP_HOST      → ej. ftp.tudominio.hn o el hostname que indique cPanel
+#   INMOTION_FTP_USER      → usuario FTP
+#   INMOTION_FTP_PASSWORD  → contraseña FTP
+# Opcional: en el repo, Settings → Variables, puedes definir INMOTION_FTP_REMOTE_PATH
+# (si no existe, se usa public_html abajo). Ajusta protocol/port en este archivo si tu cuenta usa FTPS implícito (990) u otro puerto.
+
+name: Deploy InMotion (FTP)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Simular solo (no sube archivos)"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sync por FTP a InMotion
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.INMOTION_FTP_HOST }}
+          username: ${{ secrets.INMOTION_FTP_USER }}
+          password: ${{ secrets.INMOTION_FTP_PASSWORD }}
+          port: 21
+          protocol: ftps
+          local-dir: ./
+          # Raíz del sitio en InMotion (cambia si el dominio apunta a una subcarpeta).
+          server-dir: ./public_html/
+          dry-run: ${{ inputs.dry_run }}
+          security: loose
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/.cursor/**
+            **/.env
+            **/.env.*
+            docker-compose.yml
+            ai-image-prompts.md
